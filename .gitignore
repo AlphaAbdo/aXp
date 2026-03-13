@@ -1,0 +1,56 @@
+# Build artifacts
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+*.o
+*.d
+*.a
+*.so
+*.out
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Markdown drafts (keep only final_report.md)
+*.md
+!docs/final_report.md
+
+# Copilot / AI artifacts
+.copilot/
+.github/copilot/
+
+# Logs
+*.log
+
+# Backup files
+*.bak
+*.orig
+
+# Benchmark outputs and captured stdout
+bench_results/
+bench_*.txt
+*_output*.txt
+
+# Generated / temporary data (GPU sweeps, plots, markov CSVs)
+tmp/
+
+# Never allow binaries in the source tree
+# (all executables live in build/)
+bench_comprehensive
+bench_gpu
+bench_math
+bench_fp256_vs_qd
+bench_gpu_scaling
+test_*
+!tests/
