@@ -1,22 +1,16 @@
----
+<!--
+Pandoc/LaTeX build metadata — ignored by GitHub renderer
 title: "aXp — Arithmétique Multi-Précision Flottante par Expansion de Limbs IEEE-754"
 subtitle: "Rapport Technique — Master AAC, ISIMA"
-author: "Projet aXp"
-date: "Mars 2026"
-lang: fr
-documentclass: report
-geometry: "margin=2.5cm"
-toc: true
-toc-depth: 3
-numbersections: true
-colorlinks: true
-linkcolor: "blue"
-urlcolor: "blue"
-header-includes:
-  - \usepackage{amsmath,amssymb,booktabs,graphicx,float}
-  - \floatplacement{figure}{H}
-  - \usepackage{longtable}
----
+author: "Projet aXp" | date: "Mars 2026" | lang: fr
+documentclass: report | geometry: margin=2.5cm | toc: true | toc-depth: 3
+numbersections: true | colorlinks: true | linkcolor: blue | urlcolor: blue
+header-includes: amsmath, amssymb, booktabs, graphicx, float, longtable
+-->
+
+# aXp — Arithmétique Multi-Précision Flottante par Expansion de Limbs IEEE-754
+
+> **Rapport Technique** — Master AAC, ISIMA | Projet aXp | Mars 2026
 
 ## Table des Matières
 
@@ -46,9 +40,9 @@ header-includes:
 - [Références](#sec-references)
 - [Annexes](#sec-annexes)
 
-\newpage
+---
 
-# Pitch {#sec-pitch}
+# <a id="sec-pitch"></a>Pitch
 
 L'arithmétique double-double (DD, 2 limbs `double`, ~106 bits de mantisse)
 est l'approche classique pour dépasser la précision du `double` natif, mais
@@ -93,9 +87,9 @@ Un automate pondéré à 4 nœuds et 16 transitions quantifie en outre l'effet
 de l'enchaînement des opérations sur la précision : seul l'enchaînement
 `div → div` entraîne une dégradation critique (37 bits perdus en moyenne).
 
-\newpage
+---
 
-# Introduction {#sec-intro}
+# <a id="sec-intro"></a>Introduction
 
 ## Contexte et Motivation
 
@@ -208,9 +202,9 @@ d'opérations via un automate pondéré.  La [§11](#sec-autocritique) effectue 
 identifie les limites et formule six recommandations pratiques.  La [§12](#sec-ia)
 décrit le rôle de l'IA.  La [§13](#sec-conclusion) conclut.
 
-\newpage
+---
 
-# Fondements Mathématiques {#sec-fondements}
+# <a id="sec-fondements"></a>Fondements Mathématiques
 
 Pour qu'une expansion 4×`float` puisse prétendre à ~96 bits de précision,
 il faut que chaque opération arithmétique préserve un invariant structurel
@@ -399,9 +393,9 @@ significatifs, rétablissant la propriété de non-chevauchement.
 Pour fp128 ($N = 4$), la renormalisation effectue 3 `TwoSum` + 3 `FastTwoSum`
 = **27 opérations flottantes**.
 
-\newpage
+---
 
-# Architecture Logicielle {#sec-archi}
+# <a id="sec-archi"></a>Architecture Logicielle
 
 Les fondements mathématiques de la section précédente — représentation par
 expansion, EFT, renormalisation — sont indépendants du type de limb.  Rien
@@ -550,7 +544,7 @@ des shuffles SSE/AVX2 (`_mm_unpacklo/hi_ps`, `_mm_movelh/hl_ps`,
 `_mm256_insertf128_ps`), évitant le coût prohibitif d'un scatter/gather
 scalaire (cf. [§8.3](#sec-simd-arith)).
 
-## Chaîne de Confiance {#sec-chaine-confiance}
+## <a id="sec-chaine-confiance"></a>Chaîne de Confiance
 
 La chaîne de validation s'organise en niveaux de confiance :
 
@@ -565,9 +559,9 @@ $$\text{MPFR} \xrightarrow{\text{valide}} \text{Fondation}
   limbs que le fondation pour toute entrée.
 - Le portage SIMD et GPU doit être bit-identique au scalaire.
 
-\newpage
+---
 
-# Algorithmes Arithmétiques {#sec-algo}
+# <a id="sec-algo"></a>Algorithmes Arithmétiques
 
 L'architecture unifiée fournit le cadre ; il reste à le remplir avec des
 algorithmes qui préservent ~96 bits de précision à chaque calcul.  Les
@@ -729,9 +723,9 @@ citées précédemment correspondent à des décomptes dans la littérature [[5]
 des opérations auxiliaires (branchements, tests de garde, copies) non comptabilisées
 ci-dessus comme opérations flottantes pures.*
 
-\newpage
+---
 
-# Fonctions Transcendantes {#sec-transcendantes}
+# <a id="sec-transcendantes"></a>Fonctions Transcendantes
 
 L'arithmétique de base — add, sub, mul, div — suffit pour beaucoup
 d'applications (géométrie computationnelle, sommations compensées).  Mais
@@ -794,7 +788,7 @@ retenues et mesurées :
 > d'erreurs d'arrondi que la soustraction directe CW.  L'implémentation
 > a été retirée au profit d'Extended CW.
 
-## Sub-Réduction et Double-Angle {#sec-sub-reduction}
+## <a id="sec-sub-reduction"></a>Sub-Réduction et Double-Angle
 
 L'évaluation directe de $\sin(r)$ par la série de Taylor [[21]](#ref-21) sur
 $r \in [-\pi/4,\; \pi/4]$ nécessite de nombreux termes car $|r|$
@@ -839,7 +833,7 @@ la formule suivante est numériquement stable (pas de cancellation) :
 $$\cos(t) = \sqrt{1 - \sin^{2}(t)}$$
 
 Cela économise une chaîne de multiplications et fournit $\cos(t)$
-avec la précision pleine de $\sqrt{\phantom{x}}$ (Newton-Héron).
+avec la précision pleine de $\sqrt{\,}$ (Newton-Héron).
 
 ### Étape 4 — Reconstruction par double-angle
 
@@ -852,7 +846,7 @@ $$\cos(2\theta) = \sqrt{1 - \sin^{2}(2\theta)}$$
 
 La formule algébrique $\cos(2\theta) = 2\cos^{2}\theta - 1$ est
 délibérément évitée car elle accumule des erreurs d'arrondi sur
-$K$ itérations.  Le passage par $\sqrt{\phantom{x}}$ re-normalise
+$K$ itérations.  Le passage par $\sqrt{\,}$ re-normalise
 le cosinus à chaque pas, maintenant la précision pleine.
 
 ### Résumé
@@ -926,9 +920,9 @@ L'implémentation retenue utilise une **architecture hybride** :
 **Helpers SIMD dédiés** : `renormalize_v`, `div_small_v`, `ldexp_v`,
 `ldexp_per_lane`, `sqrt_positive_v`, `sincos_reduced_v`.
 
-\newpage
+---
 
-# Validation et Précision {#sec-validation}
+# <a id="sec-validation"></a>Validation et Précision
 
 Les sections précédentes ont construit l'édifice — théorie, architecture,
 algorithmes, transcendantes.  Avant de s'intéresser à la performance, il
@@ -1111,9 +1105,9 @@ CTest.  Toutes les suites passent sans échec (`12/12 pass`).
 **Total** : > 2 500 000 assertions individuelles, dont > 600 000 comparaisons
 MPFR.
 
-\newpage
+---
 
-# Performances CPU {#sec-cpu}
+# <a id="sec-cpu"></a>Performances CPU
 
 La précision est validée ; fp128 produit ~96 bits corrects, fp256 ~212 bits.
 La question suivante est celle du **coût** : combien de temps ces calculs
@@ -1165,7 +1159,7 @@ Sur CPU, 4 limbs coûtent plus cher que 2 — simple comptage d'EFT.
 L'hypothèse du projet ne reposait pas sur le CPU.  Elle reposait sur le
 GPU, où le ratio FP32:FP64 change radicalement la donne (cf. [§9](#sec-gpu)).
 
-## Speedup SIMD Arithmétique {#sec-simd-arith}
+## <a id="sec-simd-arith"></a>Speedup SIMD Arithmétique
 
 | Op | fp128v/fp128 (8 lanes) | $\eta$ | fp256v/fp256 (4 lanes) | $\eta$ |
 |:---|:----------------------|:-------|:----------------------|:-------|
@@ -1194,7 +1188,7 @@ la réduction du ratio transposition/calcul étant plus favorable.
 > comparables (1.8×–2.6×) car, étant déjà compute-dominantes, elles
 > bénéficient moins de l'optimisation load/store.
 
-## Duel fp256 vs DDD (212 bits) {#sec-fp256-ddd}
+## <a id="sec-fp256-ddd"></a>Duel fp256 vs DDD (212 bits)
 
 Les deux types fournissent ~212 bits de précision mais avec des architectures
 différentes :
@@ -1221,7 +1215,7 @@ fp256 gagne en add/sub grâce à l'algorithme flat HLB (moins de
 renormalisations intermédiaires).  DDD gagne en mul/div car la composition
 récursive DD×DD exploite mieux les opérations FP64 natives.
 
-## Performance des Transcendantes {#sec-perf-trans}
+## <a id="sec-perf-trans"></a>Performance des Transcendantes
 
 *Latence en nanosecondes par opération (ns/op pour scalaire, ns par élément pour SIMD).*
 
@@ -1290,9 +1284,9 @@ scalaire est plus favorable (plus de termes Taylor, plus d'itérations Newton).
 > fp256v, le calcul étant suffisamment court pour que la transposition
 > reste le facteur dominant de l'efficacité vectorielle.
 
-\newpage
+---
 
-# Performances GPU (CUDA) {#sec-gpu}
+# <a id="sec-gpu"></a>Performances GPU (CUDA)
 
 Sur CPU, fp128 est 10.7× plus lent que DD en addition — un résultat
 attendu, car 4 limbs `float` nécessitent plus d'EFT que 2 limbs `double`.
@@ -1353,7 +1347,7 @@ additions dépendantes (chacune attend le résultat de la précédente), et
 de pipeliner la boucle, garantissant que la latence mesurée reflète une
 chaîne de dépendances réelle [[13]](#ref-13).
 
-## Résultats Compute-Bound ($K = 1000$) {#sec-gpu-results}
+## <a id="sec-gpu-results"></a>Résultats Compute-Bound ($K = 1000$)
 
 | Type | Add (Mops/s) | Sub (Mops/s) | Mul (Mops/s) | Div (Mops/s) |
 |:-----|:------------|:------------|:------------|:------------|
@@ -1426,7 +1420,7 @@ L'écart (8.3× vs 4.8×) reflète la complexité relative : fp128 mul fait
 théorique), mais les dépendances croisées entre limbs réduisent l'ILP
 effective.
 
-## Transcendantes GPU — fp128 ($K_{\text{math}} = 20$) {#sec-gpu-trans}
+## <a id="sec-gpu-trans"></a>Transcendantes GPU — fp128 ($K_{\text{math}} = 20$)
 
 La métrique ×sub, définie en [§8.5](#sec-perf-trans), est utilisée ici dans le contexte GPU
 pour comparer l'efficacité relative des transcendantes fp128 sur GPU vs CPU.
@@ -1445,9 +1439,9 @@ le CPU (par exemple, sin GPU : 151×sub vs sin CPU : 350×sub), car la
 divergence de branchement est gérée par masquage au niveau du warp, tandis
 que le CPU subit des mauvaises prédictions de branchement.
 
-\newpage
+---
 
-# Automate Pondéré d'Opérateurs {#sec-automate}
+# <a id="sec-automate"></a>Automate Pondéré d'Opérateurs
 
 ## Motivation
 
@@ -1583,9 +1577,9 @@ est critique, l'insertion d'une opération stabilisante (addition ou
 soustraction, dont la perte mesurée est $\leq 0.7$ bit en moyenne) entre
 deux divisions suffit à contenir la dégradation.
 
-\newpage
+---
 
-# Autocritique, Limites et Recommandations {#sec-autocritique}
+# <a id="sec-autocritique"></a>Autocritique, Limites et Recommandations
 
 Tout projet d'ingénierie numérique comporte des limites — choix
 non explorés, approximations assumées, contraintes matérielles.  Cette
@@ -1603,7 +1597,7 @@ Concrètement : j'ai implémenté une réduction de Payne-Hanek en
 pensant qu'elle surpasserait Cody-Waite étendu — elle produisait
 moins de bits de précision.  J'ai tenté d'utiliser la formule
 algébrique $\cos(2\theta) = 2\cos^{2}\theta - 1$ au lieu du
-passage par $\sqrt{\phantom{x}}$ — elle accumulait plus d'erreurs.
+passage par $\sqrt{\,}$ — elle accumulait plus d'erreurs.
 J'ai cherché des raccourcis dans la renormalisation — ils
 violaient l'invariant de non-chevauchement.
 
@@ -1769,9 +1763,9 @@ Pour tout développeur ajoutant un nouvel opérateur ou un nouveau backend :
 4. **Respecter la chaîne de confiance** ([§4.5](#sec-chaine-confiance)) :
    MPFR $\rightarrow$ Fondation $\rightarrow$ Optimisé $\rightarrow$ SIMD/GPU.
 
-\newpage
+---
 
-# Rôle de l'Intelligence Artificielle {#sec-ia}
+# <a id="sec-ia"></a>Rôle de l'Intelligence Artificielle
 
 Ce projet a été réalisé avec l'assistance d'un agent IA
 (GitHub Copilot / Claude) utilisé comme **outil de productivité,
@@ -1884,9 +1878,9 @@ modification proposée par l'IA a été comprise, vérifiée et
 validée avant intégration.  L'IA est un multiplicateur de
 productivité, pas un substitut au jugement d'ingénierie.
 
-\newpage
+---
 
-# Conclusion {#sec-conclusion}
+# <a id="sec-conclusion"></a>Conclusion
 
 Ce travail partait d'une question simple : peut-on remplacer le
 double-double (DD, 2×`double`, ~106 bits) — la solution classique de
@@ -1950,9 +1944,9 @@ Plus généralement, la méthodologie de l'automate pondéré d'opérateurs
 ([§10](#sec-automate)) pourrait être appliquée à d'autres bibliothèques multi-précision
 (QD, CAMPARY) pour établir des comparaisons de stabilité séquentielle.
 
-\newpage
+---
 
-# Références {#sec-references}
+# <a id="sec-references"></a>Références
 
 <a id="ref-1"></a>[1] Dekker, T.J. (1971). « A floating-point technique for extending the
 available precision. » *Numerische Mathematik*, 18(3), 224–242.
@@ -2035,9 +2029,9 @@ https://en.wikipedia.org/wiki/Taylor_series
 *Wikipedia, The Free Encyclopedia.*
 https://en.wikipedia.org/wiki/Multiply%E2%80%93accumulate_operation#Fused_multiply%E2%80%93add
 
-\newpage
+---
 
-# Annexes {#sec-annexes}
+# <a id="sec-annexes"></a>Annexes
 
 ## Annexe A — Build & Exécution
 
